@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cultivators Chronicles — Save Editor</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0c0806; color: #e8ddc8; min-height: 100vh; padding: 24px 16px; }
+  h1 { font-size: 22px; font-weight: 500; color: #e8aa50; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #a08060; margin-bottom: 24px; }
+  .card { background: #1a1208; border: 0.5px solid #3a2810; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; font-weight: 500; color: #c8a868; margin-bottom: 12px; }
+  .steps { font-size: 13px; color: #a08060; line-height: 1.8; margin-bottom: 16px; }
+  .steps b { color: #e8ddc8; }
+  textarea { width: 100%; background: #0c0806; border: 0.5px solid #3a2810; border-radius: 8px; color: #e8ddc8; font-family: monospace; font-size: 12px; padding: 12px; resize: vertical; min-height: 120px; outline: none; }
+  textarea:focus { border-color: #e8aa50; }
+  .btn { display: inline-block; padding: 10px 24px; background: #e8aa50; color: #0c0806; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 12px; }
+  .btn:hover { background: #ffcc77; }
+  .btn-sec { background: #2a1a08; color: #e8aa50; border: 0.5px solid #e8aa50; margin-left: 10px; }
+  .btn-sec:hover { background: #3a2810; }
+  .status { margin-top: 12px; font-size: 13px; padding: 10px 14px; border-radius: 8px; display: none; }
+  .status.ok { background: #0a2010; border: 0.5px solid #44aa44; color: #88ee88; display: block; }
+  .status.err { background: #200a0a; border: 0.5px solid #aa4444; color: #ee8888; display: block; }
+  .status.info { background: #0a1020; border: 0.5px solid #4488aa; color: #88bbee; display: block; }
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { font-size: 11px; background: #1a1208; border: 0.5px solid #3a2810; border-radius: 4px; padding: 2px 8px; color: #a08060; }
+  .options { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+  label.opt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #e8ddc8; cursor: pointer; }
+  input[type=checkbox] { accent-color: #e8aa50; width: 16px; height: 16px; }
+  .divider { border: none; border-top: 0.5px solid #3a2810; margin: 16px 0; }
+  .count-badge { display: inline-block; background: #e8aa50; color: #0c0806; font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 10px; margin-left: 8px; }
+</style>
+</head>
+<body>
+
+<h1>⚔️ Cultivators Chronicles — Save Editor</h1>
+<p class="sub">Unlock all achievements by editing your exported save code. Everything runs locally in your browser — nothing is sent anywhere.</p>
+
+<div class="card">
+  <h2>Step 1 — Export your save from the game</h2>
+  <div class="steps">
+    Open the game → tap the <b>Menu / Settings</b> icon → look for <b>Export Save</b> or <b>Backup Save</b>.<br>
+    Copy the entire code (it starts with <b>CCv4:</b>).
+  </div>
+  <textarea id="inputSave" placeholder="Paste your CCv4:... save code here"></textarea>
+  <div id="decodeStatus" class="status"></div>
+  <button class="btn" onclick="decodeSave()">🔓 Decode Save</button>
+</div>
+
+<div class="card" id="editCard" style="display:none">
+  <h2>Step 2 — Choose what to inject <span class="count-badge" id="achCount">0 achievements</span></h2>
+
+  <div class="options">
+    <label class="opt"><input type="checkbox" id="optAllAch" checked> Unlock all 287 achievements</label>
+    <label class="opt"><input type="checkbox" id="optAllSpecial" checked> All 23 special missions (completedSpecialMissions)</label>
+    <label class="opt"><input type="checkbox" id="optSects" checked> Mark all 9 sects as joined-legacy (sectHighestRanks)</label>
+    <label class="opt"><input type="checkbox" id="optGamble" checked> Max gambling wins &amp; reputation</label>
+    <label class="opt"><input type="checkbox" id="optWealth" checked> Set jade/gold/qi stones for wealth achievements</label>
+  </div>
+
+  <hr class="divider">
+
+  <div class="steps">Current save info:</div>
+  <div id="saveInfo" class="tag-grid"></div>
+
+  <button class="btn" onclick="injectAndEncode()">✅ Inject &amp; Generate New Save</button>
+  <div id="injectStatus" class="status"></div>
+</div>
+
+<div class="card" id="outputCard" style="display:none">
+  <h2>Step 3 — Import the modified save</h2>
+  <div class="steps">
+    Copy the code below → go back to the game → <b>Import Save</b> → paste → confirm.
+  </div>
+  <textarea id="outputSave" readonly rows="6"></textarea>
+  <button class="btn" onclick="copySave()">📋 Copy to Clipboard</button>
+  <button class="btn btn-sec" onclick="downloadSave()">💾 Download as .txt</button>
+  <div id="copyStatus" class="status"></div>
+</div>
+
+<script>
+const KEY = "WuxiaCultivation2025";
+
+const ALL_ACH_IDS = ["first_step","realm_6","realm_7","realm_8","realm_9","realm_10","realm_13","realm_16","realm_19","realm_20","realm_21","realm_25","realm_29","realm_30","realm_31","realm_36","realm_39","realm_40","realm_41","realm_45","realm_49","realm_50","realm_55","realm_59","realm_60","realm_61","realm_65","realm_69","realm_70","realm_75","realm_79","realm_80","realm_81","realm_85","realm_89","realm_90","realm_91","realm_95","realm_99","realm_100","realm_109","realm_110","realm_119","realm_120","realm_129","realm_130","realm_139","realm_140","realm_149","realm_150","realm_159","realm_160","realm_169","realm_170","realm_179","realm_180","realm_189","realm_190","realm_199","realm_200","realm_209","realm_210","realm_219","realm_220","realm_229","realm_230","realm_239","realm_240","realm_249","realm_250","realm_259","realm_260","realm_269","realm_270","realm_279","realm_280","realm_289","realm_290","realm_299","realm_300","realm_309","realm_310","realm_319","realm_320","realm_329","realm_330","realm_339","realm_340","realm_349","realm_350","realm_359","realm_360","realm_369","realm_370","realm_379","realm_380","realm_389","realm_390","realm_399","realm_400","realm_424","realm_449","realm_450","realm_474","realm_499","stage_12","bt_10","bt_50","bt_100","bt_250","bt_500","bt_1000","aura_30","aura_70","aura_100","age_50","age_100","age_500","age_1000","artifact_1","artifact_3","kill_1","kill_10","kill_50","kill_100","kill_500","kill_1000","kill_5000","kill_10000","kill_50000","kill_100000","kill_500000","kill_wolf_10","kill_wolf_100","kill_troll_10","kill_bandit_10","kill_rogue_10","kill_beast_10","kill_beast_100","kill_wraith_10","kill_golem_10","equip_10","equip_20","equip_40","fully_geared","rare_equip","epic_equip","legendary_equip","tech_6","tech_9","tech_12","tech_15","tech_20","tech_25","herb_15","herb_25","herb_50","herb_100","herb_250","herb_500","herb_1000","mission_1","mission_5","mission_10","mission_25","mission_50","mission_100","mission_200","gamble_first_win","gamble_wins_10","gamble_wins_50","gamble_wins_100","gamble_rep_trusted","gamble_rep_max","jade_500","jade_1000","jade_5000","jade_50000","qistone_1000","qistone_10000","qistone_100000","gold_1000","gold_10000","gold_100000","gold_1000000","pill_1","pill_5","pill_10","pill_25","pill_50","pill_100","pill_300","job_3active","job_5_cycle","job_10_cycle","sect_join","sect_rank_1","sect_rank_2","sect_rank_3","sect_rank_4","sect_rank_5","sect_rank_6","sect_rank_7","sect_mission_1","sect_mission_10","sect_azure","sect_radiant","sect_lunar","sect_lotus","sect_emerald","sect_demonic","sect_wudang","sect_hua","sect_iron","special_mission_1","special_mission_5","special_mission_10","special_mission_all","special_phoenix","special_scripture","special_double","special_forge","special_warden","special_fracture","dao_unlock_1","dao_unlock_3","dao_unlock_5","dao_unlock_all","dao_fire","dao_water","dao_earth","dao_wind","dao_lightning","dao_ice","dao_wood","dao_level_1","dao_level_3","dao_level_5","dao_level_10","body_5","body_10","body_20","body_30","body_50","body_max_1","body_all_1","body_max_3","body_max_all","rebirth_1","rebirth_2","rebirth_3","rebirth_5","rebirth_10","cns_1","cns_3","cns_5","death_bonus","npc_first_bond","npc_trusted_bond","npc_sworn_bond","npc_sworn_bonds_5","npc_prov_wind","npc_prov_xin","npc_prov_heavenly","npc_prov_shore","npc_prov_berwick","npc_prov_maryl","npc_prov_harbor","npc_prov_viema","npc_prov_khairia","npc_prov_jin","npc_prov_crimson","npc_prov_jianghu","npc_prov_void","npc_prov_frostpeak","npc_prov_barony","npc_prov_port","npc_prov_ironcrag","npc_prov_serpenter","npc_prov_xalatath","npc_prov_spires","npc_prov_chasm","npc_prov_ember","npc_prov_shattered","npc_prov_sunvale","npc_prov_atoll","npc_all_provinces"];
+
+const ALL_SPECIAL_MISSIONS = ["azure-dragon-spy-radiant","azure-dragon-spy-lunar","all-sects-deep-operation","azure-dragon-spy-radiant-forge","emerald-bamboo-warden","lunar-shadow-spy-azure-fracture","radiant-sun-lotus-betrayal","lotus-pavilion-cure-theft","lunar-shadow-artifact-heist","iron-gates-defector","wudang-inner-conflict","mount-hua-blade-trial","demonic-cult-purge","azure-dragon-elder-blackmail","radiant-sun-phoenix-hunt","emerald-bamboo-lumber-conspiracy","lotus-pavilion-poison-ring","lunar-shadow-mirror-op","wudang-scripture-dispute","mount-hua-duel-arrangement","iron-gates-siege-prep","demonic-cult-blood-pact","cross-sect-peace-summit"];
+
+const ALL_SECTS = ["azure-dragon","radiant-sun","lunar-shadow","lotus-pavilion","emerald-bamboo","heavenly-demonic-cult","wudang-sect","mount-hua-sect","iron-gates-sect"];
+
+function xorCipher(bytes, key) {
+  const result = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) {
+    result[i] = bytes[i] ^ key.charCodeAt(i % key.length);
+  }
+  return result;
+}
+
+function reverseBytes(arr) {
+  return new Uint8Array(Array.from(arr).reverse());
+}
+
+function decodeCCv4(code) {
+  if (!code.startsWith("CCv4:")) throw new Error("Not a valid CCv4: save code. Make sure to copy the full export.");
+  
+  try {
+    // Step 1: Remove prefix and decode base64
+    const b64 = code.substring(5);
+    const compressed = new Uint8Array(atob(b64).split('').map(c => c.charCodeAt(0)));
+    
+    // Step 2: Reverse bytes
+    const reversed = reverseBytes(compressed);
+    
+    // Step 3: XOR decrypt
+    const decrypted = xorCipher(reversed, KEY);
+    
+    // Step 4: Decompress (atob to get original JSON bytes, then decode)
+    const jsonStr = atob(String.fromCharCode.apply(null, decrypted));
+    
+    return JSON.parse(jsonStr);
+  } catch (e) {
+    throw new Error("Failed to decode: " + e.message);
+  }
+}
+
+function encodeCCv4(obj) {
+  try {
+    // Step 1: Stringify and encode JSON to bytes
+    const jsonStr = JSON.stringify(obj);
+    const jsonBytes = new TextEncoder().encode(jsonStr);
+    
+    // Step 2: Base64 encode the JSON
+    let b64Json = '';
+    for (let i = 0; i < jsonBytes.length; i++) {
+      b64Json += String.fromCharCode(jsonBytes[i]);
+    }
+    const compressed = atob(btoa(b64Json)); // This ensures proper byte handling
+    const compressedBytes = new Uint8Array(compressed.split('').map(c => c.charCodeAt(0)));
+    
+    // Step 3: XOR encrypt
+    const encrypted = xorCipher(compressedBytes, KEY);
+    
+    // Step 4: Reverse bytes
+    const reversed = reverseBytes(encrypted);
+    
+    // Step 5: Encode to base64
+    let reversedStr = '';
+    for (let i = 0; i < reversed.length; i++) {
+      reversedStr += String.fromCharCode(reversed[i]);
+    }
+    
+    return "CCv4:" + btoa(reversedStr);
+  } catch (e) {
+    throw new Error("Failed to encode: " + e.message);
+  }
+}
+
+let decodedState = null;
+
+function setStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = "status " + type;
+}
+
+function decodeSave() {
+  const raw = document.getElementById("inputSave").value.trim();
+  if (!raw) { setStatus("decodeStatus","Paste your save code first.","err"); return; }
+  try {
+    decodedState = decodeCCv4(raw);
+    const existing = (decodedState.permanentAchievements || []).length;
+    const info = document.getElementById("saveInfo");
+    info.innerHTML = "";
+    const tags = [
+      `Realm: ${decodedState.realmIndex ?? 0}`,
+      `Stage: ${decodedState.stage ?? 1}`,
+      `Rebirths: ${decodedState.rebirthCount ?? 0}`,
+      `Existing achievements: ${existing}`,
+      `Sect: ${decodedState.sect?.joinedSectId ?? "none"}`,
+      `Missions done: ${decodedState.totalMissionsCompleted ?? 0}`,
+      `Difficulty: ${decodedState.difficulty ?? "normal"}`,
+    ];
+    tags.forEach(t => { const d = document.createElement("span"); d.className="tag"; d.textContent=t; info.appendChild(d); });
+    document.getElementById("achCount").textContent = `${existing} → 287 achievements`;
+    setStatus("decodeStatus", "✅ Save decoded successfully! Scroll down to inject.", "ok");
+    document.getElementById("editCard").style.display = "block";
+    document.getElementById("editCard").scrollIntoView({behavior:"smooth"});
+  } catch(e) {
+    setStatus("decodeStatus", "❌ Error: " + e.message, "err");
+    decodedState = null;
+  }
+}
+
+function injectAndEncode() {
+  if (!decodedState) { setStatus("injectStatus","Decode a save first.","err"); return; }
+  try {
+    const state = JSON.parse(JSON.stringify(decodedState));
+
+    if (document.getElementById("optAllAch").checked) {
+      const existing = new Set(state.permanentAchievements || []);
+      ALL_ACH_IDS.forEach(id => existing.add(id));
+      state.permanentAchievements = [...existing];
+    }
+
+    if (document.getElementById("optAllSpecial").checked) {
+      const existing = new Set(state.completedSpecialMissions || []);
+      ALL_SPECIAL_MISSIONS.forEach(id => existing.add(id));
+      state.completedSpecialMissions = [...existing];
+      state.totalMissionsCompleted = Math.max(state.totalMissionsCompleted || 0, 200);
+    }
+
+    if (document.getElementById("optSects").checked) {
+      if (!state.sect) state.sect = {};
+      if (!state.sect.sectHighestRanks) state.sect.sectHighestRanks = {};
+      ALL_SECTS.forEach(s => { state.sect.sectHighestRanks[s] = Math.max(state.sect.sectHighestRanks[s] || 0, 7); });
+    }
+
+    if (document.getElementById("optGamble").checked) {
+      if (!state.jianghu) state.jianghu = {};
+      state.jianghu.totalWins = Math.max(state.jianghu.totalWins || 0, 100);
+      state.jianghu.gamblingReputation = Math.max(state.jianghu.gamblingReputation || 0, 100);
+    }
+
+    if (document.getElementById("optWealth").checked) {
+      if (!state.jade || typeof state.jade === "object") state.jade = {m: 50000, e: 0};
+      if (!state.gold || typeof state.gold === "object") state.gold = {m: 1000000, e: 0};
+      if (!state.qiStones || typeof state.qiStones === "object") state.qiStones = {m: 100000, e: 0};
+    }
+
+    const encoded = encodeCCv4(state);
+    document.getElementById("outputSave").value = encoded;
+    setStatus("injectStatus", `✅ Done! ${state.permanentAchievements?.length ?? 0} achievements injected.`, "ok");
+    document.getElementById("outputCard").style.display = "block";
+    document.getElementById("outputCard").scrollIntoView({behavior:"smooth"});
+  } catch(e) {
+    setStatus("injectStatus", "❌ Error during injection: " + e.message, "err");
+  }
+}
+
+function copySave() {
+  const val = document.getElementById("outputSave").value;
+  navigator.clipboard.writeText(val).then(() => {
+    setStatus("copyStatus","✅ Copied to clipboard! Go to the game → Import Save → paste it.", "ok");
+  }).catch(() => {
+    document.getElementById("outputSave").select();
+    setStatus("copyStatus","Select all the text above and copy manually (Ctrl+A, Ctrl+C).","info");
+  });
+}
+
+function downloadSave() {
+  const val = document.getElementById("outputSave").value;
+  const blob = new Blob([val], {type:"text/plain"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cc_modified_save.txt";
+  a.click();
+}
+</script>
+</body>
+</html>
