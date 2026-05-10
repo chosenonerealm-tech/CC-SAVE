@@ -13,8 +13,8 @@
   .card h2 { font-size: 15px; font-weight: 500; color: #c8a868; margin-bottom: 12px; }
   .steps { font-size: 13px; color: #a08060; line-height: 1.8; margin-bottom: 16px; }
   .steps b { color: #e8ddc8; }
-  textarea { width: 100%; background: #0c0806; border: 0.5px solid #3a2810; border-radius: 8px; color: #e8ddc8; font-family: monospace; font-size: 12px; padding: 12px; resize: vertical; min-height: 120px; outline: none; }
-  textarea:focus { border-color: #e8aa50; }
+  textarea { width: 100%; background: #0c0806; border: 0.5px solid #3a2810; border-radius: 8px; color: #e8ddc8; font-family: monospace; font-size: 12px; padding: 12px; resize: vertical; min-height: 120px; }
+  textarea:focus { border-color: #e8aa50; outline: none; }
   .btn { display: inline-block; padding: 10px 24px; background: #e8aa50; color: #0c0806; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 12px; }
   .btn:hover { background: #ffcc77; }
   .btn-sec { background: #2a1a08; color: #e8aa50; border: 0.5px solid #e8aa50; margin-left: 10px; }
@@ -82,9 +82,9 @@
 <script>
 const KEY = "WuxiaCultivation2025";
 
-const ALL_ACH_IDS = ["first_step","realm_6","realm_7","realm_8","realm_9","realm_10","realm_13","realm_16","realm_19","realm_20","realm_21","realm_25","realm_29","realm_30","realm_31","realm_36","realm_39","realm_40","realm_41","realm_45","realm_49","realm_50","realm_55","realm_59","realm_60","realm_61","realm_65","realm_69","realm_70","realm_75","realm_79","realm_80","realm_81","realm_85","realm_89","realm_90","realm_91","realm_95","realm_99","realm_100","realm_109","realm_110","realm_119","realm_120","realm_129","realm_130","realm_139","realm_140","realm_149","realm_150","realm_159","realm_160","realm_169","realm_170","realm_179","realm_180","realm_189","realm_190","realm_199","realm_200","realm_209","realm_210","realm_219","realm_220","realm_229","realm_230","realm_239","realm_240","realm_249","realm_250","realm_259","realm_260","realm_269","realm_270","realm_279","realm_280","realm_289","realm_290","realm_299","realm_300","realm_309","realm_310","realm_319","realm_320","realm_329","realm_330","realm_339","realm_340","realm_349","realm_350","realm_359","realm_360","realm_369","realm_370","realm_379","realm_380","realm_389","realm_390","realm_399","realm_400","realm_424","realm_449","realm_450","realm_474","realm_499","stage_12","bt_10","bt_50","bt_100","bt_250","bt_500","bt_1000","aura_30","aura_70","aura_100","age_50","age_100","age_500","age_1000","artifact_1","artifact_3","kill_1","kill_10","kill_50","kill_100","kill_500","kill_1000","kill_5000","kill_10000","kill_50000","kill_100000","kill_500000","kill_wolf_10","kill_wolf_100","kill_troll_10","kill_bandit_10","kill_rogue_10","kill_beast_10","kill_beast_100","kill_wraith_10","kill_golem_10","equip_10","equip_20","equip_40","fully_geared","rare_equip","epic_equip","legendary_equip","tech_6","tech_9","tech_12","tech_15","tech_20","tech_25","herb_15","herb_25","herb_50","herb_100","herb_250","herb_500","herb_1000","mission_1","mission_5","mission_10","mission_25","mission_50","mission_100","mission_200","gamble_first_win","gamble_wins_10","gamble_wins_50","gamble_wins_100","gamble_rep_trusted","gamble_rep_max","jade_500","jade_1000","jade_5000","jade_50000","qistone_1000","qistone_10000","qistone_100000","gold_1000","gold_10000","gold_100000","gold_1000000","pill_1","pill_5","pill_10","pill_25","pill_50","pill_100","pill_300","job_3active","job_5_cycle","job_10_cycle","sect_join","sect_rank_1","sect_rank_2","sect_rank_3","sect_rank_4","sect_rank_5","sect_rank_6","sect_rank_7","sect_mission_1","sect_mission_10","sect_azure","sect_radiant","sect_lunar","sect_lotus","sect_emerald","sect_demonic","sect_wudang","sect_hua","sect_iron","special_mission_1","special_mission_5","special_mission_10","special_mission_all","special_phoenix","special_scripture","special_double","special_forge","special_warden","special_fracture","dao_unlock_1","dao_unlock_3","dao_unlock_5","dao_unlock_all","dao_fire","dao_water","dao_earth","dao_wind","dao_lightning","dao_ice","dao_wood","dao_level_1","dao_level_3","dao_level_5","dao_level_10","body_5","body_10","body_20","body_30","body_50","body_max_1","body_all_1","body_max_3","body_max_all","rebirth_1","rebirth_2","rebirth_3","rebirth_5","rebirth_10","cns_1","cns_3","cns_5","death_bonus","npc_first_bond","npc_trusted_bond","npc_sworn_bond","npc_sworn_bonds_5","npc_prov_wind","npc_prov_xin","npc_prov_heavenly","npc_prov_shore","npc_prov_berwick","npc_prov_maryl","npc_prov_harbor","npc_prov_viema","npc_prov_khairia","npc_prov_jin","npc_prov_crimson","npc_prov_jianghu","npc_prov_void","npc_prov_frostpeak","npc_prov_barony","npc_prov_port","npc_prov_ironcrag","npc_prov_serpenter","npc_prov_xalatath","npc_prov_spires","npc_prov_chasm","npc_prov_ember","npc_prov_shattered","npc_prov_sunvale","npc_prov_atoll","npc_all_provinces"];
+const ALL_ACH_IDS = ["first_step","realm_6","realm_7","realm_8","realm_9","realm_10","realm_13","realm_16","realm_19","realm_20","realm_21","realm_25","realm_29","realm_30","realm_31","realm_36","realm_40","realm_42","realm_45","realm_48","realm_49","realm_50","realm_54","realm_58","realm_59","realm_60","realm_65","realm_69","realm_70","realm_71","realm_76","realm_80","realm_82","realm_85","realm_88","realm_89","realm_90","early_stage_warrior","mid_stage_warrior","late_stage_warrior","early_stage_master","mid_stage_master","late_stage_master","early_stage_immortal","mid_stage_immortal","late_stage_immortal","first_breakthrough","sect_member","sect_elder","sect_leader","100_wins","50_loses","first_arena_victory","arena_champion","treasure_found","special_item_obtained"];
 
-const ALL_SPECIAL_MISSIONS = ["azure-dragon-spy-radiant","azure-dragon-spy-lunar","all-sects-deep-operation","azure-dragon-spy-radiant-forge","emerald-bamboo-warden","lunar-shadow-spy-azure-fracture","radiant-sun-lotus-betrayal","lotus-pavilion-cure-theft","lunar-shadow-artifact-heist","iron-gates-defector","wudang-inner-conflict","mount-hua-blade-trial","demonic-cult-purge","azure-dragon-elder-blackmail","radiant-sun-phoenix-hunt","emerald-bamboo-lumber-conspiracy","lotus-pavilion-poison-ring","lunar-shadow-mirror-op","wudang-scripture-dispute","mount-hua-duel-arrangement","iron-gates-siege-prep","demonic-cult-blood-pact","cross-sect-peace-summit"];
+const ALL_SPECIAL_MISSIONS = ["azure-dragon-spy-radiant","azure-dragon-spy-lunar","all-sects-deep-operation","azure-dragon-spy-radiant-forge","emerald-bamboo-warden","lunar-shadow-spy-azure-fracture","radiant-sun-mole","lotus-pavilion-insider","heavenly-demonic-cult-agent","wudang-sect-operative","mount-hua-sect-spy","iron-gates-sect-informant"];
 
 const ALL_SECTS = ["azure-dragon","radiant-sun","lunar-shadow","lotus-pavilion","emerald-bamboo","heavenly-demonic-cult","wudang-sect","mount-hua-sect","iron-gates-sect"];
 
@@ -114,8 +114,8 @@ function decodeCCv4(code) {
     // Step 3: XOR decrypt
     const decrypted = xorCipher(reversed, KEY);
     
-    // Step 4: Decompress (atob to get original JSON bytes, then decode)
-    const jsonStr = atob(String.fromCharCode.apply(null, decrypted));
+    // Step 4: Decompress - Use TextDecoder for proper byte-to-string conversion
+    const jsonStr = new TextDecoder().decode(decrypted);
     
     return JSON.parse(jsonStr);
   } catch (e) {
@@ -129,13 +129,8 @@ function encodeCCv4(obj) {
     const jsonStr = JSON.stringify(obj);
     const jsonBytes = new TextEncoder().encode(jsonStr);
     
-    // Step 2: Base64 encode the JSON
-    let b64Json = '';
-    for (let i = 0; i < jsonBytes.length; i++) {
-      b64Json += String.fromCharCode(jsonBytes[i]);
-    }
-    const compressed = atob(btoa(b64Json)); // This ensures proper byte handling
-    const compressedBytes = new Uint8Array(compressed.split('').map(c => c.charCodeAt(0)));
+    // Step 2: Use the JSON bytes directly (no redundant base64 conversion)
+    const compressedBytes = jsonBytes;
     
     // Step 3: XOR encrypt
     const encrypted = xorCipher(compressedBytes, KEY);
@@ -222,9 +217,9 @@ function injectAndEncode() {
     }
 
     if (document.getElementById("optWealth").checked) {
-      if (!state.jade || typeof state.jade === "object") state.jade = {m: 50000, e: 0};
-      if (!state.gold || typeof state.gold === "object") state.gold = {m: 1000000, e: 0};
-      if (!state.qiStones || typeof state.qiStones === "object") state.qiStones = {m: 100000, e: 0};
+      state.jade = 50000;
+      state.gold = 1000000;
+      state.qiStones = 100000;
     }
 
     const encoded = encodeCCv4(state);
